@@ -1,0 +1,56 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Local environment configuration (never commit tokens or machine paths)
+.env
+.env.*
+!.env.example
+
+# Internal review reports (excluded per repository policy)
+report/
+
+# Server runtime logs
+logs/
+
+# Python bytecode and packaging artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+src/*.egg-info/
+
+# Test and linter caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated simulation artifacts and per-job workspaces
+artifacts/*
+!artifacts/.gitkeep
+*.fsp
+*.lms
+*.ldev
+*.icp
+*.ldf
+*_p[0-9]*.log
+
+# Preserve intentionally version-controlled simulation templates
+!templates/
+!templates/**
+
+# Temporary files and logs
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
