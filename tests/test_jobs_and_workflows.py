@@ -59,11 +59,46 @@ class WorkflowAndJobTests(unittest.TestCase):
     def test_workflow_registry_exposes_json_schemas(self) -> None:
         workflows = list_workflows()
         names = [wf.name for wf in workflows]
-        self.assertEqual(names, ["mode_waveguide", "silicon_waveguide", "template_script"])
+        self.assertEqual(
+            names,
+            [
+                "meep_fdtd_waveguide",
+                "meep_mmi_coupler",
+                "meep_mode_waveguide",
+                "mode_waveguide",
+                "silicon_waveguide",
+                "template_script",
+            ],
+        )
         for wf in workflows:
             schema = wf.to_schema_dict()
             self.assertIn("parameters_schema", schema)
             self.assertIn("properties", schema["parameters_schema"])
+
+    def test_meep_validation_and_wsl_path_conversion(self) -> None:
+        from eda_automation.solvers.meep.runtime import windows_to_wsl_path
+
+        # Core index must exceed cladding/substrate index
+        with self.assertRaises(ValidationError):
+            validate_workflow_params(
+                "meep_mode_waveguide",
+                {"core_index": 1.3, "substrate_index": 1.444},
+            )
+        # Wavelength max must exceed min
+        with self.assertRaises(ValidationError):
+            validate_workflow_params(
+                "meep_fdtd_waveguide",
+                {"wavelength_min_um": 1.60, "wavelength_max_um": 1.50},
+            )
+        # MMI output waveguides must fit inside MMI box
+        with self.assertRaises(ValidationError):
+            validate_workflow_params(
+                "meep_mmi_coupler",
+                {"mmi_width_um": 2.0, "output_offset_um": 1.5},
+            )
+
+        wsl_path = windows_to_wsl_path(Path(r"D:\22DT3\AI-Projects\lumerical-automation"))
+        self.assertEqual(wsl_path, "/mnt/d/22DT3/AI-Projects/lumerical-automation")
 
     def test_workflow_validation_rejects_bad_dimensions_and_traversal(self) -> None:
         with self.assertRaises(WorkflowError):

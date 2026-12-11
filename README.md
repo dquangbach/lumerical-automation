@@ -1,6 +1,14 @@
-# Lumerical Automation — Nền tảng Tự động hóa Mô phỏng Quang tử & FastAPI Worker
+# Lumerical & MIT Meep Automation — Nền tảng Tự động hóa Mô phỏng Quang tử & FastAPI Worker
 
-`lumerical-automation` (gói Python `eda_automation`) là hệ thống backend tự động hóa mô phỏng quang tử tích hợp **Ansys Lumerical 2024 R1** (`FDTD` và `MODE`) qua **PyLumerical** (`ansys-lumerical-core`), đồng thời cung cấp **FastAPI REST API + Hàng đợi Job cô lập bằng Subprocess** sẵn sàng nhận yêu cầu JSON từ hệ thống **Agentic RAG trên MacBook** thông qua mạng riêng ảo **Tailscale**.
+`lumerical-automation` (gói Python `eda_automation`) là hệ thống backend tự động hóa mô phỏng quang tử đa bộ giải (dual-solver), hỗ trợ song song:
+- **MIT Meep 1.36 + MPB 1.12** *(mã nguồn mở, miễn phí 100%, không cần license — chạy qua WSL2 Ubuntu trên Windows, Docker, hoặc native trên macOS/Linux)* cho bài toán **MPB Mode Solver (`meep_mode_waveguide`)**, **2D FDTD Waveguide (`meep_fdtd_waveguide`)**, và **1×2 MMI Power Splitter (`meep_mmi_coupler`)**.
+- **Ansys Lumerical 2024 R1** (`FDTD` và `MODE`) qua **PyLumerical** (`ansys-lumerical-core`) với cơ chế fallback sang `lumapi.py` gốc.
+
+Hệ thống cung cấp **FastAPI REST API + Hàng đợi Job cô lập bằng Subprocess** sẵn sàng nhận yêu cầu JSON từ hệ thống **Agentic RAG trên MacBook** thông qua mạng riêng ảo **Tailscale**.
+
+> **Tài liệu tích hợp MacBook (`Purple9fall/rag-system`):**
+> - Hướng dẫn gọi **MIT Meep + MPB** (khuyên dùng, chạy ngay không cần license): **[docs/MEEP_MAC_SETUP_GUIDE.md](docs/MEEP_MAC_SETUP_GUIDE.md)**
+> - Hướng dẫn đồng bộ chung với `rag-system`: **[docs/RAG_SYSTEM_SYNC_GUIDE.md](docs/RAG_SYSTEM_SYNC_GUIDE.md)**
 
 ---
 

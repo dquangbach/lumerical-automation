@@ -1,5 +1,13 @@
-"""Registered photonic simulation workflows callable via API jobs."""
+"""Registered photonic simulation workflows (Ansys Lumerical & MIT Meep/MPB)."""
 
+from eda_automation.workflows.meep_waveguide import (
+    MeepFDTDWaveguideParams,
+    MeepMMICouplerParams,
+    MeepModeWaveguideParams,
+    run_meep_fdtd_workflow,
+    run_meep_mmi_workflow,
+    run_meep_mode_workflow,
+)
 from eda_automation.workflows.mode_waveguide import (
     ModeWaveguideParams,
     run_mode_waveguide,
@@ -22,6 +30,9 @@ from eda_automation.workflows.template_script import (
 )
 
 __all__ = [
+    "MeepFDTDWaveguideParams",
+    "MeepMMICouplerParams",
+    "MeepModeWaveguideParams",
     "ModeWaveguideParams",
     "SiliconWaveguideParams",
     "TemplateScriptParams",
@@ -30,6 +41,9 @@ __all__ = [
     "execute_workflow",
     "get_workflow",
     "list_workflows",
+    "run_meep_fdtd_workflow",
+    "run_meep_mmi_workflow",
+    "run_meep_mode_workflow",
     "run_mode_waveguide",
     "run_silicon_waveguide",
     "run_template_script",

@@ -169,6 +169,11 @@ class Settings:
     max_concurrent_jobs: int = 1
     license_check_host: str = "127.0.0.1"
     license_check_port: int = 1055
+    # Open-source MIT Meep + MPB runtime settings
+    meep_runtime_mode: str = "auto"
+    meep_wsl_distro: str = "Ubuntu"
+    meep_wsl_python: str = "/opt/meep-env/bin/python"
+    meep_docker_image: str = "eda-automation-meep:latest"
 
     @property
     def gui_visible(self) -> bool:
@@ -262,6 +267,18 @@ def load_settings(dotenv_path: Path | None = None) -> Settings:
     assert raw_lic_port is not None
     license_check_port = _parse_positive_int(raw_lic_port, "EDA_LICENSE_PORT")
 
+    meep_runtime_mode = (_get("EDA_MEEP_RUNTIME", "auto") or "auto").lower()
+    if meep_runtime_mode not in {"auto", "native", "wsl", "docker"}:
+        raise ConfigurationError(
+            f"Invalid EDA_MEEP_RUNTIME='{meep_runtime_mode}'. Expected one of: auto, native, wsl, docker."
+        )
+    meep_wsl_distro = _get("EDA_MEEP_WSL_DISTRO", "Ubuntu") or "Ubuntu"
+    meep_wsl_python = _get("EDA_MEEP_WSL_PYTHON", "/opt/meep-env/bin/python") or "/opt/meep-env/bin/python"
+    meep_docker_image = (
+        _get("EDA_MEEP_DOCKER_IMAGE", "eda-automation-meep:latest")
+        or "eda-automation-meep:latest"
+    )
+
     return Settings(
         project_root=project_root,
         lumerical_home=lumerical_home,
@@ -277,6 +294,10 @@ def load_settings(dotenv_path: Path | None = None) -> Settings:
         max_concurrent_jobs=max_concurrent_jobs,
         license_check_host=license_check_host,
         license_check_port=license_check_port,
+        meep_runtime_mode=meep_runtime_mode,
+        meep_wsl_distro=meep_wsl_distro,
+        meep_wsl_python=meep_wsl_python,
+        meep_docker_image=meep_docker_image,
     )
 
 

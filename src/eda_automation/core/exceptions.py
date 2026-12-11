@@ -41,3 +41,15 @@ class JobNotFoundError(JobError):
 
 class JobTimeoutError(JobError):
     """Raised when a running simulation job exceeds its wall-clock timeout."""
+
+
+class MeepError(EDAAutomationError):
+    """Base exception for MIT Meep / MPB solver errors."""
+
+
+class MeepNotAvailableError(MeepError):
+    """Raised when no usable Meep runtime (native, WSL2, or Docker) is found."""
+
+
+class MeepSimulationError(MeepError):
+    """Raised when a Meep or MPB simulation fails during execution."""

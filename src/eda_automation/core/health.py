@@ -1,4 +1,4 @@
-"""Non-intrusive readiness diagnostics for Lumerical installation and license port."""
+"""Non-intrusive readiness diagnostics for both Ansys Lumerical and MIT Meep solvers."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from eda_automation.solvers.lumerical.loader import (
     get_pylumerical_version,
     validate_lumerical_installation,
 )
+from eda_automation.solvers.meep.runtime import detect_meep_runtime
 
 
 @dataclass(frozen=True)
@@ -27,11 +28,25 @@ class LicenseCheckResult:
 
 
 @dataclass(frozen=True)
+class MeepCheckResult:
+    """Readiness summary for the open-source MIT Meep + MPB solver backend."""
+
+    available: bool
+    mode: str
+    version: str | None
+    mpb_available: bool
+    detail: str
+
+
+@dataclass(frozen=True)
 class SystemHealthReport:
     """Structured readiness report exposed by ``GET /health``."""
 
     status: str
     ready_for_simulation: bool
+    lumerical_ready: bool
+    meep_ready: bool
+    available_solvers: list[str]
     python_version: str
     python_arch: str
     pylumerical_version: str | None
@@ -41,6 +56,7 @@ class SystemHealthReport:
     fdtd_available: bool
     mode_available: bool
     license_server: LicenseCheckResult
+    meep: MeepCheckResult
     warnings: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -72,7 +88,7 @@ def collect_system_health(
     settings: Settings | None = None,
     license_timeout: float = 0.5,
 ) -> SystemHealthReport:
-    """Evaluate solver environment readiness without checking out a Lumerical license seat."""
+    """Evaluate Lumerical and MIT Meep solver readiness without consuming any license."""
     active_settings = settings or get_settings()
     warnings: list[str] = []
 
@@ -108,20 +124,46 @@ def collect_system_health(
     )
     if not license_result.reachable:
         warnings.append(
-            f"Ansys License Manager not reachable at {license_result.host}:{license_result.port}. "
-            "Start the 'ANSYS, Inc. License Manager' service before running solver jobs."
+            f"Ansys License Manager not reachable at {license_result.host}:{license_result.port}."
         )
 
     api_ok = (
         pylumerical_ver is not None
         or active_settings.lumerical_backend.value in ("native", "auto")
     )
-    ready = lumerical_ok and api_ok and license_result.reachable
+    lumerical_ready = lumerical_ok and api_ok and license_result.reachable
+
+    meep_info = detect_meep_runtime(active_settings)
+    meep_check = MeepCheckResult(
+        available=meep_info.available,
+        mode=meep_info.mode,
+        version=meep_info.version,
+        mpb_available=meep_info.mpb_available,
+        detail=meep_info.detail,
+    )
+    meep_ready = meep_info.available
+    if not meep_ready:
+        warnings.append(f"MIT Meep backend unavailable: {meep_info.detail}")
+
+    available_solvers: list[str] = []
+    if lumerical_ready and fdtd_ok:
+        available_solvers.append("lumerical_fdtd")
+    if lumerical_ready and mode_ok:
+        available_solvers.append("lumerical_mode")
+    if meep_ready:
+        available_solvers.append("meep_fdtd")
+        if meep_info.mpb_available:
+            available_solvers.append("meep_mpb")
+
+    ready = lumerical_ready or meep_ready
     status = "ready" if ready else "degraded"
 
     return SystemHealthReport(
         status=status,
         ready_for_simulation=ready,
+        lumerical_ready=lumerical_ready,
+        meep_ready=meep_ready,
+        available_solvers=available_solvers,
         python_version=platform.python_version(),
         python_arch=python_arch,
         pylumerical_version=pylumerical_ver,
@@ -131,5 +173,6 @@ def collect_system_health(
         fdtd_available=fdtd_ok,
         mode_available=mode_ok,
         license_server=license_result,
+        meep=meep_check,
         warnings=warnings,
     )

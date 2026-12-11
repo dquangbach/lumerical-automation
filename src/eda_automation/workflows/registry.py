@@ -11,6 +11,14 @@ from pydantic import BaseModel
 
 from eda_automation.core.config import Settings
 from eda_automation.core.exceptions import WorkflowError
+from eda_automation.workflows.meep_waveguide import (
+    MeepFDTDWaveguideParams,
+    MeepMMICouplerParams,
+    MeepModeWaveguideParams,
+    run_meep_fdtd_workflow,
+    run_meep_mmi_workflow,
+    run_meep_mode_workflow,
+)
 from eda_automation.workflows.mode_waveguide import (
     ModeWaveguideParams,
     run_mode_waveguide,
@@ -46,30 +54,62 @@ class WorkflowDefinition:
 
 
 WORKFLOW_REGISTRY: dict[str, WorkflowDefinition] = {
-    "silicon_waveguide": WorkflowDefinition(
-        name="silicon_waveguide",
-        solver="fdtd",
+    "meep_fdtd_waveguide": WorkflowDefinition(
+        name="meep_fdtd_waveguide",
+        solver="meep_fdtd",
         description=(
-            "Create a rectangular Silicon strip waveguide in Lumerical FDTD, "
-            "optionally add substrate and 3D FDTD region, and save a .fsp project."
+            "Open-source MIT Meep 2D FDTD broadband transmission & |Ez| field propagation "
+            "through a Silicon or SiN dielectric waveguide (no commercial license required)."
         ),
-        params_model=SiliconWaveguideParams,
-        executor=run_silicon_waveguide,
+        params_model=MeepFDTDWaveguideParams,
+        executor=run_meep_fdtd_workflow,
+    ),
+    "meep_mmi_coupler": WorkflowDefinition(
+        name="meep_mmi_coupler",
+        solver="meep_fdtd",
+        description=(
+            "Open-source MIT Meep 2D FDTD simulation of a 1x2 Multimode Interference (MMI) "
+            "optical power splitter returning port transmissions T1/T2, excess loss (dB), "
+            "splitting imbalance (dB), and |Ez| self-imaging plot."
+        ),
+        params_model=MeepMMICouplerParams,
+        executor=run_meep_mmi_workflow,
+    ),
+    "meep_mode_waveguide": WorkflowDefinition(
+        name="meep_mode_waveguide",
+        solver="meep_mpb",
+        description=(
+            "Open-source MIT MPB 2D waveguide eigenmode solver returning effective refractive "
+            "indices (n_eff), group indices (n_g), TE polarization fractions, and mode profile PNG "
+            "(no commercial license required)."
+        ),
+        params_model=MeepModeWaveguideParams,
+        executor=run_meep_mode_workflow,
     ),
     "mode_waveguide": WorkflowDefinition(
         name="mode_waveguide",
-        solver="mode",
+        solver="lumerical_mode",
         description=(
-            "Build a 2D waveguide cross-section in Lumerical MODE FDE, solve eigenmodes, "
+            "Build a 2D waveguide cross-section in Ansys Lumerical MODE FDE, solve eigenmodes, "
             "extract effective refractive indices (n_eff) and TE polarization fractions, "
             "and save a .lms project."
         ),
         params_model=ModeWaveguideParams,
         executor=run_mode_waveguide,
     ),
+    "silicon_waveguide": WorkflowDefinition(
+        name="silicon_waveguide",
+        solver="lumerical_fdtd",
+        description=(
+            "Create a rectangular Silicon strip waveguide in Ansys Lumerical FDTD, "
+            "optionally add substrate and 3D FDTD region, and save a .fsp project."
+        ),
+        params_model=SiliconWaveguideParams,
+        executor=run_silicon_waveguide,
+    ),
     "template_script": WorkflowDefinition(
         name="template_script",
-        solver="fdtd|mode",
+        solver="lumerical_fdtd|lumerical_mode",
         description=(
             "Load an optional template from templates/, inject workspace variables, "
             "evaluate Lumerical Scripting Language (LSF), optionally run the solver, "

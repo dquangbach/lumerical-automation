@@ -74,6 +74,9 @@ class HealthResponse(BaseModel):
 
     status: str
     ready_for_simulation: bool
+    lumerical_ready: bool
+    meep_ready: bool
+    available_solvers: list[str]
     python_version: str
     python_arch: str
     pylumerical_version: str | None
@@ -83,6 +86,7 @@ class HealthResponse(BaseModel):
     fdtd_available: bool
     mode_available: bool
     license_server: dict[str, Any]
+    meep: dict[str, Any]
     queue: QueueStatsResponse
     auth_enabled: bool
     warnings: list[str]

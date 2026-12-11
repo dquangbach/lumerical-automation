@@ -258,6 +258,10 @@ class JobManager:
         env["LUMERICAL_HIDE_GUI"] = "true" if record.hide_gui else "false"
         env["EDA_ARTIFACTS_DIR"] = str(self._settings.artifacts_dir)
         env["EDA_LOG_LEVEL"] = self._settings.log_level
+        env["EDA_MEEP_RUNTIME"] = self._settings.meep_runtime_mode
+        env["EDA_MEEP_WSL_DISTRO"] = self._settings.meep_wsl_distro
+        env["EDA_MEEP_WSL_PYTHON"] = self._settings.meep_wsl_python
+        env["EDA_MEEP_DOCKER_IMAGE"] = self._settings.meep_docker_image
 
         start_monotonic = time.monotonic()
         record.status = JobStatus.RUNNING

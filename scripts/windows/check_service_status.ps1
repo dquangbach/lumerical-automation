@@ -53,8 +53,10 @@ if ($HealthUrl -eq "") {
 }
 Write-Host "Probing FastAPI health         : $HealthUrl"
 try {
-    $Resp = Invoke-RestMethod -Uri $HealthUrl -Method Get -TimeoutSec 5
+    $Resp = Invoke-RestMethod -Uri $HealthUrl -Method Get -TimeoutSec 10
     Write-Host ("Server status                  : " + $Resp.status + " (ready_for_simulation=" + $Resp.ready_for_simulation + ")")
+    Write-Host ("Available solvers              : " + ($Resp.available_solvers -join ", "))
+    Write-Host ("MIT Meep backend               : available=" + $Resp.meep.available + ", mode=" + $Resp.meep.mode + ", version=" + $Resp.meep.version + ", mpb=" + $Resp.meep.mpb_available)
     Write-Host ("Queue                          : running=" + $Resp.queue.running_jobs + ", queued=" + $Resp.queue.queued_jobs + ", max=" + $Resp.queue.max_concurrent_jobs)
     if ($Resp.warnings.Count -gt 0) {
         Write-Host "Warnings:"
