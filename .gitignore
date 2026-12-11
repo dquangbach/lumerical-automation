@@ -8,9 +8,6 @@ ENV/
 .env.*
 !.env.example
 
-# Internal review reports (excluded per repository policy)
-report/
-
 # Server runtime logs
 logs/
 

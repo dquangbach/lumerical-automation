@@ -2,9 +2,11 @@
 
 from eda_automation.workflows.meep_waveguide import (
     MeepFDTDWaveguideParams,
+    MeepMMI2x2Params,
     MeepMMICouplerParams,
     MeepModeWaveguideParams,
     run_meep_fdtd_workflow,
+    run_meep_mmi_2x2_workflow,
     run_meep_mmi_workflow,
     run_meep_mode_workflow,
 )
@@ -31,6 +33,7 @@ from eda_automation.workflows.template_script import (
 
 __all__ = [
     "MeepFDTDWaveguideParams",
+    "MeepMMI2x2Params",
     "MeepMMICouplerParams",
     "MeepModeWaveguideParams",
     "ModeWaveguideParams",
@@ -42,6 +45,7 @@ __all__ = [
     "get_workflow",
     "list_workflows",
     "run_meep_fdtd_workflow",
+    "run_meep_mmi_2x2_workflow",
     "run_meep_mmi_workflow",
     "run_meep_mode_workflow",
     "run_mode_waveguide",

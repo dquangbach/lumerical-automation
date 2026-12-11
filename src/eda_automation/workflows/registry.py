@@ -13,9 +13,11 @@ from eda_automation.core.config import Settings
 from eda_automation.core.exceptions import WorkflowError
 from eda_automation.workflows.meep_waveguide import (
     MeepFDTDWaveguideParams,
+    MeepMMI2x2Params,
     MeepMMICouplerParams,
     MeepModeWaveguideParams,
     run_meep_fdtd_workflow,
+    run_meep_mmi_2x2_workflow,
     run_meep_mmi_workflow,
     run_meep_mode_workflow,
 )
@@ -63,6 +65,18 @@ WORKFLOW_REGISTRY: dict[str, WorkflowDefinition] = {
         ),
         params_model=MeepFDTDWaveguideParams,
         executor=run_meep_fdtd_workflow,
+    ),
+    "meep_mmi_2x2": WorkflowDefinition(
+        name="meep_mmi_2x2",
+        solver="meep_fdtd",
+        description=(
+            "Open-source MIT Meep 2D FDTD simulation of a 2x2 MMI coupler with two independent "
+            "single-port excitations (In1 upper-left, In2 lower-left; Out3 upper-right, Out4 lower-right; "
+            "no Y-mirror symmetry). Returns T31/T41/T32/T42 spectra, bar/cross excess loss and imbalance, "
+            "optional 2x2 forward transmission block [[S31,S32],[S41,S42]], JSON report, and 3-panel PNG."
+        ),
+        params_model=MeepMMI2x2Params,
+        executor=run_meep_mmi_2x2_workflow,
     ),
     "meep_mmi_coupler": WorkflowDefinition(
         name="meep_mmi_coupler",

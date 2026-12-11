@@ -76,6 +76,8 @@ class FastAPIServerTests(unittest.TestCase):
                 wf_names = [item["name"] for item in wf_resp.json()["workflows"]]
                 self.assertIn("silicon_waveguide", wf_names)
                 self.assertIn("mode_waveguide", wf_names)
+                self.assertIn("meep_mmi_coupler", wf_names)
+                self.assertIn("meep_mmi_2x2", wf_names)
 
                 # 4. Invalid workflow returns 400; invalid params return 422
                 bad_wf = client.post(
@@ -91,6 +93,16 @@ class FastAPIServerTests(unittest.TestCase):
                     json={"workflow": "silicon_waveguide", "params": {"width_nm": -10}},
                 )
                 self.assertEqual(bad_params.status_code, 422)
+
+                bad_mmi_2x2 = client.post(
+                    "/api/v1/jobs",
+                    headers=auth_headers,
+                    json={
+                        "workflow": "meep_mmi_2x2",
+                        "params": {"mmi_width_um": 4.0, "input_offset_um": 1.9},
+                    },
+                )
+                self.assertEqual(bad_mmi_2x2.status_code, 422)
 
                 # 5. Valid JSON job submission -> poll -> logs -> download artifact
                 submit = client.post(
@@ -164,6 +176,62 @@ class FastAPIServerTests(unittest.TestCase):
                     )
                     self.assertTrue(downloaded.is_file())
                     self.assertEqual(downloaded.read_bytes(), b"LUMERICAL_TEST_ARTIFACT_BYTES")
+
+    def test_meep_mmi_2x2_api_artifact_download_and_solver_error(self) -> None:
+        def _mmi_2x2_worker(job_dir: Path) -> list[str]:
+            script = "\n".join(
+                [
+                    "import json, pathlib, sys",
+                    "job_dir = pathlib.Path(sys.argv[1])",
+                    "req = json.loads((job_dir / 'request.json').read_text(encoding='utf-8'))",
+                    "if req['params'].get('mmi_length_um') == 99.0:",
+                    "    (job_dir / 'error.json').write_text(json.dumps({'error_type': 'MeepSimulationError', 'error': 'simulated solver failure'}), encoding='utf-8')",
+                    "    sys.exit(1)",
+                    "(job_dir / 'mmi_2x2_results.json').write_text(json.dumps({'workflow': 'meep_mmi_2x2', 'spectra': {'T31': [0.45]}}), encoding='utf-8')",
+                    "(job_dir / 'mmi_2x2_results.png').write_bytes(b'PNG_MMI_2X2_BYTES')",
+                    "(job_dir / 'result.json').write_text(json.dumps({'workflow': 'meep_mmi_2x2', 'primary_artifact': 'mmi_2x2_results.png'}), encoding='utf-8')",
+                ]
+            )
+            return [sys.executable, "-c", script, str(job_dir)]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            settings = Settings(
+                project_root=root,
+                lumerical_home=None,
+                artifacts_dir=root / "artifacts",
+                max_concurrent_jobs=1,
+            )
+            manager = JobManager(settings=settings, command_builder=_mmi_2x2_worker)
+            app = create_app(settings=settings, job_manager=manager)
+
+            with TestClient(app) as client:
+                with RemoteEDAClient("http://testserver", transport=client._transport) as remote:
+                    # 1. Successful 2x2 MMI job downloads both JSON and PNG artifacts
+                    ok_job = remote.run_workflow(
+                        "meep_mmi_2x2",
+                        params={"mmi_length_um": 22.0, "mmi_width_um": 4.0},
+                        poll_interval=0.05,
+                        timeout=10.0,
+                    )
+                    self.assertEqual(ok_job["status"], "succeeded")
+                    names = sorted(a["filename"] for a in ok_job["artifacts"])
+                    self.assertEqual(names, ["mmi_2x2_results.json", "mmi_2x2_results.png"])
+                    dl_png = remote.download_artifact(ok_job["job_id"], "mmi_2x2_results.png", root / "dl")
+                    dl_json = remote.download_artifact(ok_job["job_id"], "mmi_2x2_results.json", root / "dl")
+                    self.assertEqual(dl_png.read_bytes(), b"PNG_MMI_2X2_BYTES")
+                    self.assertEqual(dl_json.name, "mmi_2x2_results.json")
+
+                    # 2. Failed solver job returns status=failed with structured error_type
+                    err_job = remote.run_workflow(
+                        "meep_mmi_2x2",
+                        params={"mmi_length_um": 99.0, "mmi_width_um": 4.0},
+                        poll_interval=0.05,
+                        timeout=10.0,
+                    )
+                    self.assertEqual(err_job["status"], "failed")
+                    self.assertEqual(err_job["error_type"], "MeepSimulationError")
+                    self.assertIn("simulated solver failure", err_job["error"])
 
 
 if __name__ == "__main__":

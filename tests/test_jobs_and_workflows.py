@@ -63,6 +63,7 @@ class WorkflowAndJobTests(unittest.TestCase):
             names,
             [
                 "meep_fdtd_waveguide",
+                "meep_mmi_2x2",
                 "meep_mmi_coupler",
                 "meep_mode_waveguide",
                 "mode_waveguide",

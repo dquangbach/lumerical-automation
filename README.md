@@ -1,7 +1,15 @@
 # Lumerical & MIT Meep Automation — Nền tảng Tự động hóa Mô phỏng Quang tử & FastAPI Worker
 
 `lumerical-automation` (gói Python `eda_automation`) là hệ thống backend tự động hóa mô phỏng quang tử đa bộ giải (dual-solver), hỗ trợ song song:
-- **MIT Meep 1.36 + MPB 1.12** *(mã nguồn mở, miễn phí 100%, không cần license — chạy qua WSL2 Ubuntu trên Windows, Docker, hoặc native trên macOS/Linux)* cho bài toán **MPB Mode Solver (`meep_mode_waveguide`)**, **2D FDTD Waveguide (`meep_fdtd_waveguide`)**, và **1×2 MMI Power Splitter (`meep_mmi_coupler`)**.
+- **MIT Meep 1.36 + MPB 1.12** *(mã nguồn mở, miễn phí 100%, không cần license — chạy qua WSL2 Ubuntu trên Windows, Docker, hoặc native trên macOS/Linux)* cho bài toán **MPB Mode Solver (`meep_mode_waveguide`)**, **2D FDTD Waveguide (`meep_fdtd_waveguide`)**, **1×2 MMI Power Splitter (`meep_mmi_coupler`)**, và **2×2 MMI Coupler (`meep_mmi_2x2`)**.
+
+> **Giới hạn vật lý của các workflow Meep FDTD 2D (`meep_fdtd_waveguide`, `meep_mmi_coupler`, `meep_mmi_2x2`):**
+> Đây là mô hình **FDTD 2D dùng chiết suất hiệu dụng**, chưa phải mô phỏng 3D đầy đủ và chưa bao gồm sai số chế tạo. Không tuyên bố thiết kế đạt yêu cầu trước khi kiểm tra hội tụ theo `resolution` / `pml_um` và đối chiếu bằng mô phỏng 3D.
+> Riêng với **`meep_mmi_2x2`**:
+> - Quy ước 4 cổng: **Input 1** (trên trái, `+input_offset_um`), **Input 2** (dưới trái, `-input_offset_um`), **Output 3** (trên phải, `+output_offset_um`), **Output 4** (dưới phải, `-output_offset_um`).
+> - Quy ước **bar / cross**: kích Input 1 $\rightarrow$ Output 3 là **bar (`T31`)**, Output 4 là **cross (`T41`)**; kích Input 2 $\rightarrow$ Output 4 là **bar (`T42`)**, Output 3 là **cross (`T32`)**.
+> - Chạy **2 lần kích độc lập** (chỉ Input 1, rồi chỉ Input 2), **không** dùng đối xứng trục Y (`symmetries=[]`), chuẩn hóa công suất bằng phép chạy tham chiếu riêng cho từng input.
+> - Khi bật `compute_transmission_matrix=true`, trường `transmission_matrix_2x2` chỉ là **ma trận truyền 2×2** `[[S31, S32], [S41, S42]]` (mode cơ bản `Ez`) theo mặt phẳng tham chiếu thống nhất `x = mon_out_x`, **không phải toàn bộ S-matrix 4 cổng** (không chứa phản xạ $S_{ii}$ và xuyên âm giữa hai cổng vào $S_{21}/S_{12}$). Khi tắt cờ này, kết quả chỉ báo phổ công suất flux `T` và không suy ra pha hay S-parameter.
 - **Ansys Lumerical 2024 R1** (`FDTD` và `MODE`) qua **PyLumerical** (`ansys-lumerical-core`) với cơ chế fallback sang `lumapi.py` gốc.
 
 Hệ thống cung cấp **FastAPI REST API + Hàng đợi Job cô lập bằng Subprocess** sẵn sàng nhận yêu cầu JSON từ hệ thống **Agentic RAG trên MacBook** thông qua mạng riêng ảo **Tailscale**.

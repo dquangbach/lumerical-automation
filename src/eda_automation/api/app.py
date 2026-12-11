@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import json
 import logging
 from typing import Any
 
@@ -118,7 +119,7 @@ def create_app(
         except ValidationError as exc:
             raise HTTPException(
                 status_code=getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422),
-                detail=exc.errors(),
+                detail=json.loads(exc.json()),
             ) from exc
 
     @app.get(
