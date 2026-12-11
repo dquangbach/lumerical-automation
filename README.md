@@ -214,6 +214,8 @@ Khi cần gỡ bỏ:
 
 ## 6. Kết nối từ MacBook (Agentic RAG / LlamaIndex)
 
+> Xem hướng dẫn đồng bộ chi tiết từng file với kho **[Purple9fall/rag-system](https://github.com/Purple9fall/rag-system)** (cấu hình `.env`, tích hợp `src/rag/config.py`, `src/rag/integrations/`, `scripts/run_solver.py`, `scripts/chat.py`, và `src/rag/api/main.py`) tại: **[docs/RAG_SYSTEM_SYNC_GUIDE.md](docs/RAG_SYSTEM_SYNC_GUIDE.md)**.
+
 Chỉ cần sao chép `src/eda_automation/client/remote.py` (hoặc cài `pip install httpx`) sang dự án `rag-system` trên MacBook và xem ví dụ đầy đủ tại [scripts/macos/rag_tool_example.py](scripts/macos/rag_tool_example.py):
 
 ```python
